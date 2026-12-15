@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" id="theme-color" content="#e9eeea">
+  <meta name="description" content="思辨卡：84 个主要哲学理论的双面闪卡，含主动回忆、间隔复习、理论库与识别测验。">
+  <meta property="og:title" content="思辨卡 · 84 个哲学理论闪卡">
+  <meta property="og:description" content="把主要哲学理论装进口袋：翻转卡片、间隔复习、识别测验与可检索的理论库。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://0xer0.github.io/philosophy-flashcards/">
+  <meta property="og:image" content="https://0xer0.github.io/philosophy-flashcards/assets/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>思辨卡 · 84 个哲学理论闪卡</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/icons/regular.css">
+  <link rel="stylesheet" href="assets/icons/fill.css">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem("philosophia.v1") || "{}");
+        var theme = saved && saved.theme;
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <div class="ambient-mark" aria-hidden="true">Φ</div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-action="switch-view" data-view="study" aria-label="思辨卡 · 回到学习卡">
+        <span class="brand-mark" aria-hidden="true">Φ</span>
+        <span class="brand-copy"><strong>思辨卡</strong><small>PHILOSOPHIA</small></span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-tab" type="button" data-action="switch-view" data-view="study"><i class="ph ph-cards" aria-hidden="true"></i><span>学习卡</span></button>
+        <button class="nav-tab" type="button" data-action="switch-view" data-view="library"><i class="ph ph-book-open-text" aria-hidden="true"></i><span>理论库</span></button>
+        <button class="nav-tab" type="button" data-action="switch-view" data-view="quiz"><i class="ph ph-target" aria-hidden="true"></i><span>识别测验</span></button>
+      </nav>
+      <div class="topbar-actions">
+        <button class="icon-btn filter-mobile-btn" id="filter-mobile-btn" type="button" data-action="open-sidebar" aria-label="打开筛选与进度" title="筛选与进度"><i class="ph ph-sliders-horizontal" aria-hidden="true"></i></button>
+        <button class="icon-btn" id="theme-toggle" type="button" data-action="toggle-theme" aria-label="切换深浅色主题" title="切换主题"><i class="ph ph-moon" aria-hidden="true"></i></button>
+        <button class="icon-btn" id="settings-btn" type="button" data-action="open-settings" aria-label="打开设置与学习数据" title="设置与学习数据"><i class="ph ph-gear-six" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebar-overlay" data-action="close-sidebar" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar" aria-label="学习进度与筛选">
+      <div class="sidebar-mobile-head">
+        <span>研习设置</span>
+        <button class="icon-btn" type="button" data-action="close-sidebar" aria-label="关闭筛选面板"><i class="ph ph-x" aria-hidden="true"></i></button>
+      </div>
+      <section class="daily-panel" aria-label="今日进度">
+        <div class="daily-top">
+          <div>
+            <p class="eyebrow">TODAY’S PRACTICE</p>
+            <h2>今日研习</h2>
+          </div>
+          <span class="streak-chip" title="连续学习天数"><i class="ph ph-flame" aria-hidden="true"></i><span id="streak-count">0</span> 天</span>
+        </div>
+        <div class="daily-main">
+          <div class="progress-ring" role="img" id="goal-ring" aria-label="今日目标完成度">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="ring-track" cx="50" cy="50" r="42"></circle>
+              <circle class="ring-value" id="goal-ring-value" cx="50" cy="50" r="42"></circle>
+            </svg>
+            <div class="ring-label"><strong id="goal-count">0</strong><span>/ <span id="goal-target">12</span></span></div>
+          </div>
+          <div class="daily-copy">
+            <p id="daily-message">先完成今天的第一张卡。</p>
+            <div class="daily-stats">
+              <div><strong id="due-count">0</strong><span><i class="ph ph-clock" aria-hidden="true"></i> 到期复习</span></div>
+              <div><strong id="mastered-count">0</strong><span><i class="ph ph-check" aria-hidden="true"></i> 已掌握</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="side-section">
+        <div class="side-heading"><h2>研习范围</h2><span>QUEUE</span></div>
+        <div id="scope-list" class="scope-list"></div>
+      </section>
+      <section class="side-section">
+        <div class="side-heading"><h2>理论领域</h2><span>FIELDS</span></div>
+        <div id="category-list" class="category-list"></div>
+      </section>
+      <section class="side-section">
+        <div class="side-heading"><h2>时代切片</h2><span>PERIODS</span></div>
+        <div id="era-list" class="era-list"></div>
+      </section>
+      <p class="side-footnote">学习记录只保存在这台设备的浏览器中。<button type="button" data-action="open-settings">导出或重置</button></p>
+    </aside>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <section id="view-study" class="view" aria-labelledby="study-heading">
+        <header class="view-head">
+          <div>
+            <p class="eyebrow">ACTIVE RECALL / 主动回忆</p>
+            <h1 id="study-heading">学习卡</h1>
+          </div>
+          <div class="study-toolbar">
+            <div class="deck-summary"><span id="deck-label">全部理论</span><span class="summary-sep" aria-hidden="true">/</span><span id="deck-count">84 张</span></div>
+            <button id="order-toggle" class="tool-btn" type="button" data-action="toggle-shuffle" aria-pressed="false" title="切换顺序或随机顺序"><i class="ph ph-shuffle" aria-hidden="true"></i><span>顺序</span></button>
+          </div>
+        </header>
+        <div class="deck-progress-row">
+          <div class="deck-progress" role="progressbar" aria-label="卡组进度" aria-valuemin="1" aria-valuemax="84" aria-valuenow="1" id="deck-progress"><div class="deck-progress-fill" id="deck-progress-fill"></div></div>
+          <span class="mono-label" id="deck-position">01 / 84</span>
+        </div>
+        <div id="card-stage" class="card-stage"></div>
+        <div class="study-nav" id="study-nav">
+          <button class="nav-arrow" id="prev-btn" type="button" data-action="prev-card" aria-label="上一张"><i class="ph ph-arrow-left" aria-hidden="true"></i><span>上一张</span></button>
+          <div id="grade-controls" class="grade-controls">
+            <button class="btn btn-primary btn-reveal" id="reveal-btn" type="button" data-action="flip"><span>显示答案</span><kbd>Space</kbd></button>
+            <div class="rating-group" id="rating-group" hidden>
+              <button class="rate-btn rate-again" type="button" data-action="rate" data-rating="1"><i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i><span class="rate-copy"><strong>生疏</strong><small>10 分钟后再见</small></span><kbd>1</kbd></button>
+              <button class="rate-btn rate-hard" type="button" data-action="rate" data-rating="2"><i class="ph ph-circle-half" aria-hidden="true"></i><span class="rate-copy"><strong>模糊</strong><small>明天再复习</small></span><kbd>2</kbd></button>
+              <button class="rate-btn rate-good" type="button" data-action="rate" data-rating="3"><i class="ph ph-check" aria-hidden="true"></i><span class="rate-copy"><strong>掌握</strong><small>4 天后再复习</small></span><kbd>3</kbd></button>
+            </div>
+          </div>
+          <button class="nav-arrow" id="next-btn" type="button" data-action="next-card" aria-label="下一张"><span>下一张</span><i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+        </div>
+        <p class="keyboard-note"><i class="ph ph-keyboard" aria-hidden="true"></i><span><kbd>Space</kbd> 翻面</span><span><kbd>←</kbd><kbd>→</kbd> 切卡</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 评分</span><span><kbd>S</kbd> 收藏</span></p>
+      </section>
+
+      <section id="view-library" class="view" aria-labelledby="library-heading" hidden>
+        <header class="view-head library-head">
+          <div>
+            <p class="eyebrow">THEORY INDEX / 理论索引</p>
+            <h1 id="library-heading">理论库</h1>
+            <p class="view-intro">按领域、时代或关键词找到理论，打开即可查看完整要义、核心主张、误区与反驳。</p>
+          </div>
+          <div class="library-count-wrap"><span class="mono-label" id="library-count">84 个理论</span><span class="filter-context" id="library-filter-context"></span></div>
+        </header>
+        <div class="library-toolbar">
+          <label class="search-box" for="library-search"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><input id="library-search" type="search" placeholder="搜索理论、思想家、关键词…" autocomplete="off" spellcheck="false"><button type="button" class="search-clear" id="search-clear" data-action="clear-search" aria-label="清空搜索" hidden><i class="ph ph-x" aria-hidden="true"></i></button></label>
+          <label class="select-box" for="library-status"><span>学习状态</span><select id="library-status"><option value="all">全部状态</option><option value="new">未开始</option><option value="learning">生疏 / 模糊</option><option value="mastered">已掌握</option><option value="favorites">我的收藏</option></select></label>
+        </div>
+        <div id="library-grid" class="library-grid"></div>
+      </section>
+
+      <section id="view-quiz" class="view" aria-labelledby="quiz-heading" hidden>
+        <header class="view-head">
+          <div>
+            <p class="eyebrow">IDENTIFY THE THEORY / 主动辨认</p>
+            <h1 id="quiz-heading">识别测验</h1>
+            <p class="view-intro">阅读核心线索，在四个相似理论中选出正确答案。范围跟随左侧的领域、时代与研习范围。</p>
+          </div>
+          <div class="quiz-lifetime" id="quiz-lifetime"></div>
+        </header>
+        <div id="quiz-content" class="quiz-stage"></div>
+      </section>
+
+      <footer class="site-foot">
+        <span>思辨卡 · PHILOSOPHIA</span>
+        <span>是一张思想地图，不是考试大纲。每一种立场都值得再追问一次。</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="theory-dialog" class="modal theory-dialog" aria-labelledby="theory-dialog-title"></dialog>
+  <dialog id="settings-dialog" class="modal settings-dialog" aria-labelledby="settings-dialog-title"></dialog>
+
+  <noscript><div class="noscript">思辨卡需要 JavaScript 才能翻卡、保存进度与进行测验。请在浏览器中启用 JavaScript。</div></noscript>
+  <script defer src="data/01-metaphysics.js"></script>
+  <script defer src="data/02-epistemology.js"></script>
+  <script defer src="data/03-ethics.js"></script>
+  <script defer src="data/04-political.js"></script>
+  <script defer src="data/05-mind-self.js"></script>
+  <script defer src="data/06-language-science.js"></script>
+  <script defer src="data/07-religion-aesthetics-existence.js"></script>
+  <script defer src="data/08-contemporary.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
